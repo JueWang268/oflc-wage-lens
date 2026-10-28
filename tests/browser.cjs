@@ -27,6 +27,42 @@ const base = path.resolve(__dirname,'..');
     for(const file of ['core.js','icons.js','content.js']) await page.addScriptTag({path:path.join(base,'extension',file)});
   }
   const sample=fs.readFileSync(path.join(__dirname,'fixture.html'),'utf8');
+  // Compensation clauses must not borrow bonus amounts or pay periods.
+  for (const pay of ['$20,000 signing bonus. Base salary: $120,000 per year', 'Annual salary: $120,000. Monthly bonus: $1,000']) {
+    await fixture(sample.replace('Base salary: $120,000 - $150,000 per year',pay));
+    await page.locator('#tier').waitFor();
+    assert.equal(await page.locator('#minimum').inputValue(),'120000');
+    assert.equal(await page.locator('#tier').innerText(),'Tier II');
+    assert.equal(await page.locator('#salaries option').count(),2);
+  }
+  const remoteBody='<main><h1>Software Engineer</h1><p>Location: Remote</p><p>Company headquarters: Austin, TX</p><p>Base salary: $120,000 per year</p><h2>Responsibilities</h2><button>Apply</button></main>';
+  const partialJob={'@type':'JobPosting',title:'Software Engineer',baseSalary:{currency:'USD',value:{value:120000,unitText:'YEAR'}}};
+  for (const schema of ['',`<script type="application/ld+json">${JSON.stringify(partialJob)}</script>`]) {
+    await fixture(remoteBody+schema);await page.locator('#locations').waitFor();
+    assert.equal(await page.locator('#locations').inputValue(),'');
+    assert.equal(await page.locator('#tier').isVisible(),false);
+    assert.match(await page.locator('#status').textContent(),/Remote role/);
+    await page.locator('#location-search').fill('Travis County TX');
+    await page.locator('#search-results button').filter({hasText:'Travis County, TX'}).click();
+    assert.equal(await page.locator('#tier').innerText(),'Tier II');
+  }
+  const worksiteJob={...partialJob,jobLocationType:'TELECOMMUTE',jobLocation:{address:{addressLocality:'Seattle',addressRegion:'WA',addressCountry:'US'}}};
+  await fixture(remoteBody+`<script type="application/ld+json">${JSON.stringify(worksiteJob)}</script>`);
+  await page.locator('#locations').waitFor();
+  assert.match(await page.locator('#summary').textContent(),/Seattle/);
+  // Editing either endpoint must preserve the other endpoint's exact annual value.
+  await fixture(sample.replace('$120,000 - $150,000','$120,000 - $143,395.19'));
+  await page.locator('#tier').waitFor();
+  await page.locator('#hour').click();await page.locator('#minimum').fill('60');await page.locator('#year').click();
+  assert.equal(await page.locator('#maximum').inputValue(),'143395.19');
+  assert.equal(await page.locator('#tier').innerText(),'Tier II');
+  await page.locator('#minimum').fill('119641.59');await page.locator('#maximum').fill('150000');
+  await page.locator('#hour').click();await page.locator('#maximum').fill('80');await page.locator('#year').click();
+  assert.equal(await page.locator('#minimum').inputValue(),'119641.59');
+  assert.equal(await page.locator('#tier').innerText(),'Tier I to III');
+  await page.locator('#maximum').fill('');await page.locator('#minimum').fill('120000');
+  assert.equal(await page.locator('#tier').innerText(),'Tier II');
+  assert.equal(await page.locator('#maximum').inputValue(),'');
   await fixture(sample);
   await page.locator('#tier').waitFor();
   await page.waitForFunction(()=>document.querySelector('oflc-wage-lens')?.shadowRoot.querySelector('#tier').textContent==='Tier II to III');

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "OFLC Wage Lens",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Compare job-post salaries with bundled OFLC Software Developer wage levels. All salary analysis stays on your device.",
   "permissions": ["activeTab", "scripting", "storage", "alarms"],
   "host_permissions": ["http://*/*", "https://*/*"],

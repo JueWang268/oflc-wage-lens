@@ -1,6 +1,6 @@
 {
   "name": "oflc-wage-lens",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "license": "MIT",
   "private": true,
   "description": "Local Firefox wage benchmark overlay for Software Developers",

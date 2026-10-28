@@ -58,7 +58,7 @@
     history.replaceState(null,'',`${location.pathname}?${q}`);
   }
   function syncPay() {
-    $('salary').value = unit === 'year' ? salary : Number((salary/2080).toFixed(4));
+    if (validSalary(salary)) $('salary').value = unit === 'year' ? salary : Number((salary/2080).toFixed(4));
     $('salary').step = unit === 'year' ? '1000' : '0.01';
     $('salary').max = unit === 'year' ? '10000000' : String(10000000/2080);
     $('year').setAttribute('aria-pressed',String(unit==='year'));
@@ -67,11 +67,6 @@
   }
   function changeUnit(next) {
     unit = next;
-    if (!validSalary(salary)) {
-      $('year').setAttribute('aria-pressed',String(unit==='year'));
-      $('hour').setAttribute('aria-pressed',String(unit==='hour'));
-      update(); return;
-    }
     syncPay();
   }
   function update() {

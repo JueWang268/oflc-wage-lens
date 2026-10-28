@@ -68,28 +68,41 @@
     const value = "(?:[0-9]{1,3}(?:,[0-9]{3})+(?:\\.[0-9]{1,2})?|[0-9]{2,8}(?:\\.[0-9]{1,2})?)[ \\t]*[kK]?(?![0-9kK]|[.,][0-9])";
     const re = new RegExp("(?:US\\$|USD\\s*\\$?|\\$)\\s*(" + value + ")(?:\\s*(?:-|–|—|to)\\s*(?:US\\$|USD\\s*\\$?|\\$)?\\s*(" + value + "))?", "g");
     const number = s => parseFloat(s.replace(/[,$\s]/g, "")) * (/k/i.test(s) ? 1000 : 1);
-    for (const m of String(text).matchAll(re)) {
-      const start = text.lastIndexOf("\n", m.index) + 1;
-      const end = text.indexOf("\n", m.index + m[0].length);
-      const line = text.slice(start, end < 0 ? text.length : end);
-      const before = text.slice(Math.max(start, m.index - 100), m.index);
-      const after = text.slice(m.index + m[0].length, m.index + m[0].length + 55).split("\n")[0];
-      if (!m[2] && /^\s*(?:-|–|—|to)\s*(?:US\$|USD|\$|\d)/.test(after)) continue;
-      const context = before + m[0] + after;
-      if (/(?:CAD|AUD|NZD|SGD|HKD|EUR|GBP|C\$|A\$)/i.test(context) || /[CA]$/.test(before.trim())) continue;
-      // The nearest compensation label wins, even when base and bonus share a line.
-      const labels = [...before.matchAll(/base (?:pay|salary)|salary|bonus|equity|stock|relocation|stipend|sign.on|total compensation|on.target earnings|\bOTE\b/gi)];
-      if (labels.length && !/^(?:base (?:pay|salary)|salary)$/i.test(labels.at(-1)[0])) continue;
-      let low = number(m[1]), high = m[2] ? number(m[2]) : low;
-      if (m[2] && /k/i.test(m[2]) && !/k/i.test(m[1]) && low < 1000) low *= 1000;
-      let unit = normalizeUnit(after.slice(0, 32)) || normalizeUnit(before);
-      const inferred = !unit;
-      if (!unit && low >= 15000 && /salary|base pay|pay range|compensation|USD|US\$/i.test(context)) unit = "year";
-      if (!unit || high < low || low <= 0) continue;
-      if (unit === "hour" && high > 2000) continue;
-      const lower = annual(low, unit), upper = annual(high, unit);
-      if (!lower || upper > 10000000) continue;
-      found.push({min: lower, max: upper, unit, source: "Page text", evidence: line.trim().slice(0, 400), inferred, openEnded: /\+|and (?:up|above)|or more/i.test(after.slice(0, 20))});
+    // Keep decimal/thousands separators, but separate compensation clauses so
+    // a bonus's currency, label or pay period cannot describe the base salary.
+    const clauseBoundary = new RegExp([
+      /[\n;!?]|,(?!\d)|\.(?!\d)/.source,
+      /\s+(?:plus|with|and|including|in addition to)\s+(?=(?:an?\s+)?(?:(?:annual|monthly|weekly|daily|hourly)\s+)*(?:bonus|equity|stock|relocation|stipend|commission|sign.on|signing|total compensation|base|salary|USD\b|US\$|\$))/.source,
+      /\+(?=\s*(?:USD\b|US\$|\$|bonus\b|equity\b|stock\b|commission\b|benefits\b))/.source
+    ].join("|"), "gi");
+    const clauses = text.split(clauseBoundary);
+    const labelPattern = /\b(?:base (?:pay|salary)|salary|bonus|equity|stock|relocation|stipend|commission|sign.on|signing bonus|total compensation|on.target earnings|OTE)\b/gi;
+    for (const clause of clauses) {
+      const amounts = [...clause.matchAll(re)];
+      for (const [i, m] of amounts.entries()) {
+        const previousEnd = i ? amounts[i-1].index + amounts[i-1][0].length : 0;
+        const nextStart = amounts[i+1]?.index ?? clause.length;
+        const before = clause.slice(Math.max(previousEnd, m.index - 100), m.index);
+        let after = clause.slice(m.index + m[0].length, Math.min(nextStart, m.index + m[0].length + 100));
+        // An explicit label introducing the next amount belongs to that amount.
+        if (i + 1 < amounts.length) after = after.replace(/\s+(?:(?:annual|monthly|weekly|daily|hourly)\s+)?(?:base (?:pay|salary)|salary|bonus|equity|stock|commission)\s*(?::|of)\s*.*$/i, "");
+        if (!m[2] && /^\s*(?:-|–|—|to)\s*(?:US\$|USD|\$|\d)/.test(after)) continue;
+        const context = before + m[0] + after;
+        if (/(?:CAD|AUD|NZD|SGD|HKD|EUR|GBP|C\$|A\$)/i.test(context) || /[CA]$/.test(before.trim())) continue;
+        const preceding = [...before.matchAll(labelPattern)].at(-1);
+        const following = [...after.matchAll(labelPattern)][0];
+        if ([preceding,following].some(label => label && !/^(?:base (?:pay|salary)|salary)$/i.test(label[0]))) continue;
+        let low = number(m[1]), high = m[2] ? number(m[2]) : low;
+        if (m[2] && /k/i.test(m[2]) && !/k/i.test(m[1]) && low < 1000) low *= 1000;
+        let unit = normalizeUnit(before) || normalizeUnit(after);
+        const inferred = !unit;
+        if (!unit && low >= 15000 && /salary|base pay|pay range|compensation|USD|US\$/i.test(context)) unit = "year";
+        if (!unit || high < low || low <= 0) continue;
+        if (unit === "hour" && high > 2000) continue;
+        const lower = annual(low, unit), upper = annual(high, unit);
+        if (!lower || upper > 10000000) continue;
+        found.push({min: lower, max: upper, unit, source: "Page text", evidence: clause.trim().slice(0, 400), inferred, openEnded: /^\s*\+|\b(?:and (?:up|above)|or more)\b/i.test(after.slice(0, 40))});
+      }
     }
     return dedupeSalaries(found);
   }

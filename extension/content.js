@@ -105,7 +105,7 @@
       }
     };
     for (const period of ["year", "hour"]) $(period).onclick = () => { unit = period; fillInputs(); render(); };
-    for (const id of ["minimum", "maximum"]) $(id).oninput = () => { manualSalary = true; openEnded = false; readInputs(); render(); };
+    for (const id of ["minimum", "maximum"]) $(id).oninput = () => { manualSalary = true; openEnded = false; readInputs(id); render(); };
   }
   function showUpdate(state) {
     if (!root || !state?.kind) return;
@@ -135,10 +135,13 @@
     try { showUpdate(await browser.runtime.sendMessage({type, ...extra})); }
     catch { showUpdate({...updateState, kind:"error"}); }
   }
-  function readInputs() {
+  function readInputs(changed) {
     const parse = value => /^\s*\$?\s*(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?\s*$/.test(value) ? Number(value.replace(/[$,\s]/g, "")) : null;
-    min = C.annual(parse($("minimum").value), unit);
-    max = $("maximum").value.trim() ? C.annual(parse($("maximum").value), unit) : min;
+    // The untouched input may contain a rounded hourly display. Keep its
+    // canonical annual value; a blank maximum continues to follow the minimum.
+    if (changed === "minimum") min = C.annual(parse($("minimum").value), unit);
+    if (!$("maximum").value.trim()) max = min;
+    else if (changed === "maximum") max = C.annual(parse($("maximum").value), unit);
   }
   function fillInputs() {
     const format = n => n == null ? "" : String(Math.round(n / (unit === "hour" ? C.HOURS : 1) * 100) / 100);
@@ -274,7 +277,7 @@
       $("jobs").replaceChildren(...jobs.map((v,i) => option(i, v.title || `Job ${i+1}`))); $("jobs").value = String(jobChoice);
       // Structured addresses outrank free-text footer/headquarters matches.
       const locationText = j?.addresses.length ? j.addresses.join("\n") : text;
-      const remoteUnresolved = (j?.remote && !j.addresses.length) || (!j && /^(?:location\s*:?\s*)?remote\b/im.test(text));
+      const remoteUnresolved = !j?.addresses.length && (j?.remote || /^(?:location\s*:?\s*)?remote\b/im.test(text));
       const newLocations = remoteUnresolved ? [] : C.locations(locationText, data, index);
       if (!manualLocation) {
         detected = newLocations;

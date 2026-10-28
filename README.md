@@ -52,10 +52,11 @@ The toolbar button toggles it manually on other supported pages.
 2. Click **Load Temporary Add-on** and select `extension/manifest.json` in this folder.
 3. Refresh an open job page. If needed, grant the extension access to that site using Firefox's extensions menu.
 
-Temporary add-ons are removed when Firefox restarts. Reload the same manifest after a restart. For persistent installation in standard Firefox, submit `dist/oflc-wage-lens-1.2.0.zip` for Mozilla signing (an unlisted, self-distributed add-on is an option). The ZIP is not signed; it is not a one-click permanent installer. This project does not change browser security settings.
+Temporary add-ons are removed when Firefox restarts. Reload the same manifest after a restart. For persistent installation in standard Firefox, submit `dist/oflc-wage-lens-1.2.1.zip` for Mozilla signing (an unlisted, self-distributed add-on is an option). The ZIP is not signed; it is not a one-click permanent installer. This project does not change browser security settings.
 
 ## Behavior
 
+- See [How salary detection works](SALARY_DETECTION.md) for the selection order, parsing examples, recent fixes and remaining limitations.
 - Reads `JobPosting` JSON-LD first; otherwise examines visible job text.
 - Automatic display is limited to individual postings: a single structured job, a recognized ATS detail URL, or a role title with job-description sections and an application control. Mail sites and Jobright are excluded from automatic scanning/display. Search/listing headings and multiple structured job records do not auto-open the panel. The toolbar can still open it manually.
 - Detects dollar / USD salary figures, annual or hourly ranges, `k` shorthand, and explicit monthly/weekly/daily periods. Annual pay without a stated period is accepted only with salary context and marked as inferred.

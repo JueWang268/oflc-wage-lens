@@ -1,5 +1,32 @@
 # Verification record
 
+## October 27, 2026 salary and input regressions, version 1.2.1
+
+- Added 25 parser tests for amount-local periods, leading/trailing bonus labels,
+  mixed USD/foreign-currency clauses, ranges, decimal amounts, pay conversions,
+  and distinguishing bonus additions from open-ended salary floors. The first
+  run reproduced 16 failures before the parser fixes; all 83 extension Node
+  tests now pass.
+- Firefox UI regressions cover both incorrect salary selections, remote pages
+  with and without incomplete structured metadata, explicit structured remote
+  worksites, manual worksite selection, exact untouched endpoints during hourly
+  edits, and blank maximum inputs following the minimum.
+- Map Firefox regressions cover annual/hourly constraint changes with missing
+  or invalid pay, including the actual ArrowUp increment from $60 to $60.01.
+- Extension checks passed in an isolated staging copy: 83 Node tests, 8 Python
+  package/build tests, Mozilla lint (zero errors/warnings/notices), Firefox DOM
+  and monitor tests, and a real temporary Firefox add-on smoke test using a
+  synthetic DOL response. Website unit/build checks passed: 13 Node and 3 Python.
+- Website browser suites passed: Firefox controls and occupation selection,
+  Chromium street-map fixtures, 130 county picks across all states/DC including
+  every CT/CA/AZ county equivalent, responsive views, and network-failure recovery.
+  Desktop and mobile screenshots were visually checked. This run used synthetic
+  street tiles; it did not repeat the earlier live-production tile check.
+- The salary decision order and remaining heuristic limitations are documented
+  in [SALARY_DETECTION.md](SALARY_DETECTION.md). These checks preceded publication;
+  the extension package remains unsigned and requires temporary installation or
+  separate Mozilla signing.
+
 ## Red freshness warning, version 1.2.0
 
 - 58 Node tests cover expiry date boundaries, disabled checks, stale verification,
