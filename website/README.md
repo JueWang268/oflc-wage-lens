@@ -1,6 +1,7 @@
 # OFLC Wage Atlas
 
-**[Live website](https://juewang268.github.io/oflc-wage-lens/)**
+**The public map is offline.** The local map uses an October 2026 snapshot.
+Verify 2027 rates with the [Department of Labor wage search](https://flag.dol.gov/wage-data/wage-search).
 
 Open-source companion website to OFLC Wage Lens. Enter a base salary and compare
 it against four wage thresholds across all 50 states and DC. Select from all
@@ -39,12 +40,8 @@ with `file://` will not work because browsers restrict local JSON fetches.
 
 ## GitHub Pages
 
-The parent repository's `.github/workflows/pages.yml` validates the map and
-runs Firefox interaction tests & Chromium street-map checks before publishing only `website/dist/` to
-GitHub Pages. Push website changes to `main` to update the live map. Pull
-requests run the checks without deployment. No credentials, raw data archives,
-private-preview configuration or unrelated project files enter the Pages artifact.
-All browser assets use relative URLs so deployment under `/oflc-wage-lens/` works.
+GitHub Pages and the Wage Atlas Pages workflow are disabled. Pushes to
+`main` do not publish the map. The local setup and tests still work.
 
 ## Bands
 
@@ -66,7 +63,7 @@ official prevailing wage determination or visa eligibility assessment.
 
 ## Sources and coverage
 
-- Wage snapshot: **October 2026**, OFLC 2026-27, valid July 1, 2026-June 30, 2027.
+- Wage snapshot: **October 2026**, OFLC 2026-27. The original files list July 1, 2026-June 30, 2027 as the wage period.
 - [DOL source](https://flag.dol.gov/wage-data/wage-data-downloads).
 - Occupations: all 848 SOC codes and 997 O*NET crosswalk entries, all industries.
   Default: Software Developers, SOC 15-1252.
