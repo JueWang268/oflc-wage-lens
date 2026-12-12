@@ -2,7 +2,10 @@
 
 Explore how a base salary compares with U.S. Department of Labor OFLC wage benchmarks, county by county or directly on a job posting. Open source, with local salary calculations & no account required.
 
-**[Open the interactive wage map](https://juewang268.github.io/oflc-wage-lens/)** | [Firefox setup](#install-in-firefox) | [Data updates](UPDATING_DATA.md)
+**The public map is offline.** Both the map and the Firefox extension use an
+October 2026 snapshot. Verify 2027 rates with the
+[Department of Labor wage search](https://flag.dol.gov/wage-data/wage-search)
+before relying on any comparison.
 
 | | Wage Atlas website | Wage Lens Firefox extension |
 | --- | --- | --- |
@@ -155,7 +158,7 @@ licenses and DOL source attribution are retained separately in
 
 ## Release status
 
-The source is public on GitHub & Wage Atlas is live on GitHub Pages. The
+The source remains public on GitHub. GitHub Pages is disabled. The
 desktop Firefox extension remains an unsigned release candidate: it has not
 been signed by Mozilla, and no GitHub Release is published. Temporary loading
 is supported; a permanent Firefox installation requires signing. See
